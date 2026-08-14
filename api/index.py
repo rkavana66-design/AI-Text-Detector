@@ -12,6 +12,13 @@ the request path a browser sees is identical locally and on Vercel.
 """
 
 import logging
+import os
+import sys
+
+# Make sure this file's own directory (api/) is on the import path, so
+# `analysis` and `schemas` resolve regardless of the working directory
+# Vercel's Python runtime invokes this function from.
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
