@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Essay Review — Stylistic Pattern Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #E9E5D8;
+    --paper-raised: #F3F0E6;
+    --ink: #1C1B17;
+    --ink-soft: #5B5748;
+    --rule: #C9C2AC;
+
+    --evidence-transition: #3D6B69;   /* teal ink - robotic transitions */
+    --evidence-cliche: #6C4B78;       /* plum ink - cliche phrases */
+    --evidence-structure: #8B5A34;    /* rust ink - burstiness / structure */
+    --evidence-lexical: #4F5B26;      /* olive ink - lexical diversity */
+    --evidence-generic: #6E6A5A;      /* stone ink - generic openers */
+
+    --severity-none: transparent;
+    --severity-low: #E4DAB8;
+    --severity-medium: #E8C58F;
+    --severity-high: #DE9A7C;
+
+    --font-display: 'Source Serif 4', Georgia, serif;
+    --font-body: 'Public Sans', -apple-system, sans-serif;
+    --font-mono: 'IBM Plex Mono', 'Courier New', monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-body);
+    line-height: 1.5;
+  }
+
+  a { color: inherit; }
+
+  .masthead {
+    padding: 2.5rem 2rem 1.5rem;
+    max-width: 1180px;
+    margin: 0 auto;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .masthead .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  .masthead h1 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(1.6rem, 3.2vw, 2.4rem);
+    margin: 0.35rem 0 0.5rem;
+    letter-spacing: -0.01em;
+  }
+
+  .masthead p {
+    max-width: 640px;
+    color: var(--ink-soft);
+    margin: 0;
+    font-size: 0.95rem;
+  }
+
+  main {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 2rem;
+  }
+
+  /* ---------- input state ---------- */
+  .intake {
+    background: var(--paper-raised);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    padding: 1.5rem;
+  }
+
+  .intake label {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 0.6rem;
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 260px;
+    resize: vertical;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.6;
+    padding: 1rem;
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    background: #fff;
+    color: var(--ink);
+  }
+
+  textarea:focus-visible {
+    outline: 2px solid var(--evidence-transition);
+    outline-offset: 1px;
+  }
+
+  .intake-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 1rem;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .char-count { font-family: var(--font-mono); font-size: 0.75rem; color: var(--ink-soft); }
+
+  button.primary {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    padding: 0.75rem 1.4rem;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+  }
+
+  button.primary:hover { opacity: 0.85; }
+  button.primary:disabled { opacity: 0.4; cursor: not-allowed; }
+  button.primary:focus-visible { outline: 2px solid var(--evidence-transition); outline-offset: 2px; }
+
+  .status-line {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    margin-top: 0.75rem;
+    min-height: 1.1rem;
+  }
+  .status-line.error { color: #9A3B2E; }
+
+  /* ---------- report state ---------- */
+  .report { display: none; margin-top: 2rem; }
+  .report.visible { display: block; }
+
+  .summary-strip {
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    padding-bottom: 1.25rem;
+    margin-bottom: 1.75rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .summary-block .num {
+    font-family: var(--font-display);
+    font-size: 2.1rem;
+    font-weight: 600;
+    line-height: 1;
+  }
+  .summary-block .label {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-top: 0.3rem;
+  }
+
+  .disclaimer {
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    max-width: 560px;
+    padding: 0.85rem 1rem;
+    background: var(--paper-raised);
+    border-left: 3px solid var(--evidence-structure);
+  }
+
+  .legend {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--ink-soft);
+  }
+  .legend span.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 0.35rem; }
+
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 330px;
+    gap: 2rem;
+    align-items: start;
+  }
+
+  @media (max-width: 860px) {
+    .workspace { grid-template-columns: 1fr; }
+  }
+
+  .essay-pane {
+    background: var(--paper-raised);
+    border: 1px solid var(--rule);
+    padding: 2rem;
+    font-family: var(--font-display);
+    font-size: 1.08rem;
+    line-height: 1.75;
+  }
+
+  .para-flags {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.6rem;
+  }
+
+  .para-flag-tag {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    border: 1px solid currentColor;
+  }
+
+  p.essay-para { margin: 0 0 1.3rem; }
+
+  .flag-span {
+    cursor: pointer;
+    border-radius: 2px;
+    padding: 0.03rem 0.05rem;
+    transition: background 0.15s ease;
+  }
+  .flag-span[data-severity="low"] { background: color-mix(in srgb, var(--severity-low) 55%, transparent); }
+  .flag-span[data-severity="medium"] { background: color-mix(in srgb, var(--severity-medium) 65%, transparent); }
+  .flag-span[data-severity="high"] { background: color-mix(in srgb, var(--severity-high) 75%, transparent); }
+  .flag-span.active { outline: 2px solid var(--ink); outline-offset: 1px; }
+
+  .marker {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    vertical-align: super;
+    color: var(--ink-soft);
+    margin-left: 1px;
+  }
+
+  /* ---------- margin ledger ---------- */
+  .ledger { position: sticky; top: 1.5rem; display: flex; flex-direction: column; gap: 0.75rem; max-height: calc(100vh - 3rem); overflow-y: auto; }
+
+  .ledger-heading {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 0.25rem;
+  }
+
+  .ledger-card {
+    background: var(--paper-raised);
+    border: 1px solid var(--rule);
+    border-left-width: 4px;
+    padding: 0.75rem 0.9rem;
+    font-size: 0.85rem;
+    cursor: pointer;
+    scroll-margin-top: 1rem;
+  }
+  .ledger-card.active { background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+
+  .ledger-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ink-soft);
+    margin-bottom: 0.4rem;
+  }
+
+  .ledger-card p { margin: 0.25rem 0 0; color: var(--ink); }
+  .ledger-card .quote { color: var(--ink-soft); font-style: italic; margin-bottom: 0.4rem; }
+
+  .empty-ledger {
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    padding: 1rem;
+    border: 1px dashed var(--rule);
+  }
+
+  footer {
+    max-width: 1180px;
+    margin: 3rem auto 2rem;
+    padding: 0 2rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--ink-soft);
+  }
+</style>
+</head>
+<body>
+
+<div class="masthead">
+  <div class="eyebrow">Prototype · Heuristic Review Tool</div>
+  <h1>Essay Review: Stylistic Pattern Report</h1>
+  <p>Paste an essay to see exactly which sentences and paragraphs carry writing patterns associated with LLM output — and why. This tool reports evidence, not a verdict.</p>
+</div>
+
+<main>
+
+  <section class="intake" id="intake">
+    <label for="essay-input">Essay text</label>
+    <textarea id="essay-input" placeholder="Paste the essay here (minimum 50 characters)..."></textarea>
+    <div class="intake-footer">
+      <span class="char-count" id="char-count">0 characters</span>
+      <button class="primary" id="analyze-btn">Analyze essay</button>
+    </div>
+    <div class="status-line" id="status-line"></div>
+  </section>
+
+  <section class="report" id="report">
+    <div class="summary-strip">
+      <div class="summary-block">
+        <div class="num" id="summary-total">0</div>
+        <div class="label">Sentences reviewed</div>
+      </div>
+      <div class="summary-block">
+        <div class="num" id="summary-flagged">0</div>
+        <div class="label">Medium/high signal</div>
+      </div>
+      <div class="summary-block">
+        <div class="num" id="summary-paragraphs">0</div>
+        <div class="label">Paragraph-level flags</div>
+      </div>
+      <div class="disclaimer" id="summary-disclaimer"></div>
+    </div>
+
+    <div class="legend">
+      <span><span class="dot" style="background:var(--evidence-transition)"></span>Robotic transition</span>
+      <span><span class="dot" style="background:var(--evidence-cliche)"></span>Cliché phrase</span>
+      <span><span class="dot" style="background:var(--evidence-generic)"></span>Generic opener</span>
+      <span><span class="dot" style="background:var(--evidence-structure)"></span>Structure / burstiness</span>
+      <span><span class="dot" style="background:var(--evidence-lexical)"></span>Lexical diversity</span>
+    </div>
+
+    <div class="workspace">
+      <div class="essay-pane" id="essay-pane"></div>
+      <div class="ledger" id="ledger">
+        <div class="ledger-heading">Annotations</div>
+        <div id="ledger-list"></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  AI Detector for College Admissions Essays — prototype build. Heuristic signals only; see in-report disclaimer.
+</footer>
+
+<script>
+// On Vercel, frontend and API share a domain, so a relative path just works.
+// For local dev where the frontend is served separately from `uvicorn`
+// (see README "Local development"), point this at the local API instead.
+const LOCAL_API_OVERRIDE = "http://127.0.0.1:8000";
+const isLocalStaticServer = ["localhost", "127.0.0.1"].includes(window.location.hostname)
+  && window.location.port && window.location.port !== "8000";
+const API_BASE = isLocalStaticServer ? LOCAL_API_OVERRIDE : "";
+
+const CATEGORY_COLOR = {
+  robotic_transition: "var(--evidence-transition)",
+  cliche_phrase: "var(--evidence-cliche)",
+  generic_opener: "var(--evidence-generic)",
+  paragraph_burstiness: "var(--evidence-structure)",
+  repeated_openers: "var(--evidence-structure)",
+  punctuation_uniformity: "var(--evidence-structure)",
+  low_lexical_diversity: "var(--evidence-lexical)",
+};
+
+const CATEGORY_LABEL = {
+  robotic_transition: "Robotic transition",
+  cliche_phrase: "Cliché phrase",
+  generic_opener: "Generic opener",
+  paragraph_burstiness: "Low burstiness",
+  repeated_openers: "Repeated openers",
+  punctuation_uniformity: "Uniform punctuation",
+  low_lexical_diversity: "Low lexical diversity",
+};
+
+const textarea = document.getElementById("essay-input");
+const charCount = document.getElementById("char-count");
+const analyzeBtn = document.getElementById("analyze-btn");
+const statusLine = document.getElementById("status-line");
+const report = document.getElementById("report");
+const essayPane = document.getElementById("essay-pane");
+const ledgerList = document.getElementById("ledger-list");
+
+textarea.addEventListener("input", () => {
+  charCount.textContent = `${textarea.value.length} characters`;
+});
+
+analyzeBtn.addEventListener("click", runAnalysis);
+
+async function runAnalysis() {
+  const text = textarea.value;
+  statusLine.textContent = "";
+  statusLine.classList.remove("error");
+
+  if (text.trim().length < 50) {
+    setError("Please paste at least 50 characters of essay text.");
+    return;
+  }
+
+  analyzeBtn.disabled = true;
+  statusLine.textContent = "Analyzing…";
+
+  try {
+    const res = await fetch(`${API_BASE}/api/analyze`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text }),
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      setError(data.detail || "The analysis request failed. Please try again.");
+      return;
+    }
+
+    statusLine.textContent = "";
+    renderReport(text, data);
+  } catch (err) {
+    setError("Couldn't reach the analysis server. Confirm the backend is running at " + API_BASE + ".");
+  } finally {
+    analyzeBtn.disabled = false;
+  }
+}
+
+function setError(message) {
+  statusLine.textContent = message;
+  statusLine.classList.add("error");
+}
+
+function renderReport(originalText, data) {
+  report.classList.add("visible");
+
+  document.getElementById("summary-total").textContent = data.summary.total_sentences;
+  const flagged = data.summary.severity_distribution.medium + data.summary.severity_distribution.high;
+  document.getElementById("summary-flagged").textContent = flagged;
+  document.getElementById("summary-paragraphs").textContent = data.paragraph_flags.length;
+  document.getElementById("summary-disclaimer").textContent = data.summary.disclaimer;
+
+  renderEssay(originalText, data);
+  renderLedger(data);
+
+  report.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function renderEssay(originalText, data) {
+  essayPane.innerHTML = "";
+
+  // Group sentences by paragraph_id, preserving order.
+  const byParagraph = {};
+  const paragraphOrder = [];
+  for (const s of data.sentences) {
+    if (!byParagraph[s.paragraph_id]) {
+      byParagraph[s.paragraph_id] = [];
+      paragraphOrder.push(s.paragraph_id);
+    }
+    byParagraph[s.paragraph_id].push(s);
+  }
+
+  const paraFlagsByParagraph = {};
+  for (const pf of data.paragraph_flags) {
+    (paraFlagsByParagraph[pf.paragraph_id] ||= []).push(pf);
+  }
+
+  let markerCounter = 0;
+
+  for (const paraId of paragraphOrder) {
+    const sentences = byParagraph[paraId];
+
+    const wrapper = document.createElement("div");
+
+    const flagsForPara = paraFlagsByParagraph[paraId] || [];
+    if (flagsForPara.length) {
+      const flagRow = document.createElement("div");
+      flagRow.className = "para-flags";
+      for (const pf of flagsForPara) {
+        const tag = document.createElement("span");
+        tag.className = "para-flag-tag";
+        tag.style.color = CATEGORY_COLOR[pf.category] || "var(--ink-soft)";
+        tag.textContent = CATEGORY_LABEL[pf.category] || pf.category;
+        flagRow.appendChild(tag);
+      }
+      wrapper.appendChild(flagRow);
+    }
+
+    const p = document.createElement("p");
+    p.className = "essay-para";
+
+    for (const s of sentences) {
+      if (s.severity === "none") {
+        p.appendChild(document.createTextNode(s.text + " "));
+        continue;
+      }
+      markerCounter += 1;
+      const span = document.createElement("span");
+      span.className = "flag-span";
+      span.dataset.severity = s.severity;
+      span.dataset.sentenceId = s.sentence_id;
+      span.textContent = s.text;
+      span.title = s.reasons.join(" ");
+      span.addEventListener("click", () => focusLedgerCard(s.sentence_id));
+
+      const marker = document.createElement("sup");
+      marker.className = "marker";
+      marker.textContent = markerCounter;
+
+      p.appendChild(span);
+      p.appendChild(marker);
+      p.appendChild(document.createTextNode(" "));
+    }
+
+    wrapper.appendChild(p);
+    essayPane.appendChild(wrapper);
+  }
+}
+
+function renderLedger(data) {
+  ledgerList.innerHTML = "";
+  const flaggedSentences = data.sentences.filter(s => s.severity !== "none");
+
+  if (!flaggedSentences.length && !data.paragraph_flags.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty-ledger";
+    empty.textContent = "No stylistic flags surfaced in this essay. That's evidence of nothing in particular — see the disclaimer above.";
+    ledgerList.appendChild(empty);
+    return;
+  }
+
+  let markerCounter = 0;
+  for (const s of flaggedSentences) {
+    markerCounter += 1;
+    const card = document.createElement("div");
+    card.className = "ledger-card";
+    card.id = `ledger-${s.sentence_id}`;
+    card.dataset.sentenceId = s.sentence_id;
+    const primaryCategory = s.categories[0];
+    card.style.borderLeftColor = CATEGORY_COLOR[primaryCategory] || "var(--ink-soft)";
+
+    const head = document.createElement("div");
+    head.className = "ledger-card-head";
+    head.innerHTML = `<span>#${markerCounter} · ${s.severity} signal</span>`;
+    card.appendChild(head);
+
+    const quote = document.createElement("div");
+    quote.className = "quote";
+    quote.textContent = `“${truncate(s.text, 90)}”`;
+    card.appendChild(quote);
+
+    for (const reason of s.reasons) {
+      const p = document.createElement("p");
+      p.textContent = reason;
+      card.appendChild(p);
+    }
+
+    card.addEventListener("click", () => focusEssaySpan(s.sentence_id));
+    ledgerList.appendChild(card);
+  }
+
+  for (const pf of data.paragraph_flags) {
+    const card = document.createElement("div");
+    card.className = "ledger-card";
+    card.style.borderLeftColor = CATEGORY_COLOR[pf.category] || "var(--ink-soft)";
+    const head = document.createElement("div");
+    head.className = "ledger-card-head";
+    head.innerHTML = `<span>Paragraph · ${CATEGORY_LABEL[pf.category] || pf.category}</span>`;
+    card.appendChild(head);
+    const p = document.createElement("p");
+    p.textContent = pf.reason;
+    card.appendChild(p);
+    ledgerList.appendChild(card);
+  }
+}
+
+function truncate(text, max) {
+  return text.length > max ? text.slice(0, max).trim() + "…" : text;
+}
+
+function focusLedgerCard(sentenceId) {
+  document.querySelectorAll(".ledger-card.active, .flag-span.active").forEach(el => el.classList.remove("active"));
+  const card = document.getElementById(`ledger-${sentenceId}`);
+  const span = document.querySelector(`.flag-span[data-sentence-id="${sentenceId}"]`);
+  if (card) { card.classList.add("active"); card.scrollIntoView({ behavior: "smooth", block: "center" }); }
+  if (span) span.classList.add("active");
+}
+
+function focusEssaySpan(sentenceId) {
+  document.querySelectorAll(".ledger-card.active, .flag-span.active").forEach(el => el.classList.remove("active"));
+  const span = document.querySelector(`.flag-span[data-sentence-id="${sentenceId}"]`);
+  const card = document.getElementById(`ledger-${sentenceId}`);
+  if (span) { span.classList.add("active"); span.scrollIntoView({ behavior: "smooth", block: "center" }); }
+  if (card) card.classList.add("active");
+}
+</script>
+
+</body>
+</html>
